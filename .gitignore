@@ -1,0 +1,13 @@
+# Backend
+backend/.env
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build output
+dist/
+*.apk
+*.aab
+.DS_Store
+app/android/build/

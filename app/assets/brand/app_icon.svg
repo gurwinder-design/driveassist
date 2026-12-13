@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EFEAFF"/></linearGradient>
+ <linearGradient id="ring" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#A88BFF"/><stop offset=".45" stop-color="#6E44FF"/><stop offset="1" stop-color="#3B1CA8"/></linearGradient>
+ <radialGradient id="hub" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#B9A2FF"/><stop offset=".45" stop-color="#7A52FF"/><stop offset="1" stop-color="#3F1FB0"/></radialGradient>
+ <linearGradient id="spoke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9474FF"/><stop offset="1" stop-color="#4A27C4"/></linearGradient>
+ <radialGradient id="badge" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9BF0C0"/><stop offset=".5" stop-color="#2FC57A"/><stop offset="1" stop-color="#14814B"/></radialGradient>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter>
+ <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect width="1024" height="1024" rx="0" fill="url(#bg)"/>
+<!-- ground shadow -->
+<ellipse cx="512" cy="842" rx="270" ry="40" fill="#2A1080" opacity=".22" filter="url(#soft)"/>
+<g transform="translate(512 492)">
+ <!-- spokes -->
+ <g>
+  <path d="M-232 34 C-150 20 -80 30 -40 60 L-46 118 C-110 96 -170 92 -236 96 Z" fill="#2E1488" transform="translate(0 12)"/>
+  <path d="M-232 34 C-150 20 -80 30 -40 60 L-46 118 C-110 96 -170 92 -236 96 Z" fill="url(#spoke)"/>
+  <path d="M232 34 C150 20 80 30 40 60 L46 118 C110 96 170 92 236 96 Z" fill="#2E1488" transform="translate(0 12)"/>
+  <path d="M232 34 C150 20 80 30 40 60 L46 118 C110 96 170 92 236 96 Z" fill="url(#spoke)"/>
+  <path d="M-34 120 L34 120 L40 232 L-40 232 Z" fill="#2E1488" transform="translate(0 12)"/>
+  <path d="M-34 120 L34 120 L40 232 L-40 232 Z" fill="url(#spoke)"/>
+ </g>
+ <!-- ring depth (back) -->
+ <polygon points="260.5,107.9 107.9,260.5 -107.9,260.5 -260.5,107.9 -260.5,-107.9 -107.9,-260.5 107.9,-260.5 260.5,-107.9" fill="none" stroke="#2E1488" stroke-width="86" stroke-linejoin="miter" transform="translate(0 16)"/>
+ <!-- ring -->
+ <polygon points="260.5,107.9 107.9,260.5 -107.9,260.5 -260.5,107.9 -260.5,-107.9 -107.9,-260.5 107.9,-260.5 260.5,-107.9" fill="none" stroke="url(#ring)" stroke-width="86" stroke-linejoin="miter"/>
+ <!-- ring top highlight -->
+ <path d="M-242 70 L-242 -130 L-100 -272 L100 -272" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="14" stroke-linejoin="miter" filter="url(#blur3)"/>
+ 
+ <!-- inner edge shade -->
+ <polygon points="221.7,91.8 91.8,221.7 -91.8,221.7 -221.7,91.8 -221.7,-91.8 -91.8,-221.7 91.8,-221.7 221.7,-91.8" fill="none" stroke="#2A1080" stroke-opacity=".35" stroke-width="8" filter="url(#blur3)"/>
+ <!-- hub -->
+ <polygon points="107.2,122.4 44.4,185.2 -44.4,185.2 -107.2,122.4 -107.2,33.6 -44.4,-29.2 44.4,-29.2 107.2,33.6" fill="#2E1488" transform="translate(0 14)"/>
+ <polygon points="107.2,122.4 44.4,185.2 -44.4,185.2 -107.2,122.4 -107.2,33.6 -44.4,-29.2 44.4,-29.2 107.2,33.6" fill="url(#hub)"/>
+ <ellipse cx="-30" cy="30" rx="58" ry="30" fill="#fff" opacity=".45" filter="url(#blur6)"/>
+ <rect x="-36" y="42" width="72" height="72" fill="#fff" opacity=".95" transform="rotate(45 0 78)"/>
+ 
+</g>
+<!-- check badge -->
+<g transform="translate(752 270)">
+ <rect x="-112" y="-112" width="224" height="224" fill="#0E5C35" transform="translate(0 12)"/>
+ <rect x="-112" y="-112" width="224" height="224" fill="url(#badge)"/>
+ <ellipse cx="-34" cy="-52" rx="52" ry="26" fill="#fff" opacity=".5" filter="url(#blur6)"/>
+ <path d="M-50 4 L-14 40 L56 -34" fill="none" stroke="#0C5A33" stroke-opacity=".35" stroke-width="34" stroke-linecap="square" stroke-linejoin="miter" transform="translate(0 8)"/>
+ <path d="M-50 4 L-14 40 L56 -34" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="square" stroke-linejoin="miter"/>
+</g>
+</svg>

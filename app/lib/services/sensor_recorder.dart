@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../models/sensor_data.dart';
+import 'blob_store.dart';
 
 /// Records accelerometer, gyroscope and GPS while the camera records, and
 /// streams them to CSV files so a long drive never piles up in memory.
@@ -12,15 +12,15 @@ import '../models/sensor_data.dart';
 /// Times are measured from [start], which the caller invokes right after the
 /// video recording has started, so sensor time matches video time.
 class SensorRecorder {
-  SensorRecorder({required this.sensorsFile, required this.gpsFile});
+  SensorRecorder({required this.sensorsKey, required this.gpsKey});
 
-  final File sensorsFile;
-  final File gpsFile;
+  final String sensorsKey;
+  final String gpsKey;
 
   final _clock = Stopwatch();
   final _subs = <StreamSubscription<dynamic>>[];
-  IOSink? _sensorSink;
-  IOSink? _gpsSink;
+  LineWriter? _sensorSink;
+  LineWriter? _gpsSink;
 
   // Latest values from each sensor; a sample is written on every
   // user-accelerometer event.
@@ -50,8 +50,8 @@ class SensorRecorder {
   }
 
   Future<void> start({required bool useGps}) async {
-    _sensorSink = sensorsFile.openWrite();
-    _gpsSink = gpsFile.openWrite();
+    _sensorSink = BlobStore.instance.openLines(sensorsKey);
+    _gpsSink = BlobStore.instance.openLines(gpsKey);
     _clock
       ..reset()
       ..start();
@@ -130,9 +130,7 @@ class SensorRecorder {
       await s.cancel();
     }
     _subs.clear();
-    await _sensorSink?.flush();
     await _sensorSink?.close();
-    await _gpsSink?.flush();
     await _gpsSink?.close();
     _sensorSink = null;
     _gpsSink = null;

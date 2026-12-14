@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:get_thumbnail_video/index.dart';
@@ -6,6 +5,8 @@ import 'package:get_thumbnail_video/video_thumbnail.dart';
 
 import '../models/driving_event.dart';
 import '../models/trip.dart';
+import '../services/blob_store.dart';
+import '../services/trip_store.dart';
 
 /// A short run of frames sampled for vision review, not tied to any
 /// sensor event. Stands in for the on-device detectors until they ship.
@@ -17,10 +18,12 @@ class ScanSegment {
 
 /// Pulls JPEG keyframes out of a trip's video parts.
 class FrameSampler {
-  FrameSampler(this.trip, this.framesDir);
+  FrameSampler(this.trip, {BlobStore? store}) : store = store ?? BlobStore.instance;
 
   final Trip trip;
-  final Directory framesDir;
+  final BlobStore store;
+
+  String get _framesPrefix => '${TripStore.prefixFor(trip.id)}frames/';
 
   /// Long side of extracted frames. 768 px keeps signs and brake lights
   /// readable while keeping uploads small (about 60 KB a frame).
@@ -30,18 +33,18 @@ class FrameSampler {
   Future<Keyframe?> frameAt(int tMs, String name) async {
     final part = trip.partAt(tMs);
     if (part == null) return null;
-    final out = '${framesDir.path}/$name.jpg';
+    final key = '$_framesPrefix$name.jpg';
     try {
-      final file = await VideoThumbnail.thumbnailFile(
-        video: part.path,
-        thumbnailPath: out,
+      final bytes = await VideoThumbnail.thumbnailData(
+        video: await store.videoSource(part.path),
         imageFormat: ImageFormat.JPEG,
         maxWidth: maxWidth,
         timeMs: tMs - part.offsetMs,
         quality: 70,
       );
-      if (!await File(file.path).exists()) return null;
-      return Keyframe(tMs: tMs, path: file.path);
+      if (bytes.isEmpty) return null;
+      await store.write(key, bytes);
+      return Keyframe(tMs: tMs, path: key);
     } catch (_) {
       // Unreadable frame (for example a corrupt dashcam file): skip it.
       return null;

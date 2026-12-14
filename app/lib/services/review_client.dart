@@ -1,11 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
 import '../analysis/frame_sampler.dart';
 import '../models/driving_event.dart';
 import '../models/trip.dart';
+import 'blob_store.dart';
 
 class ReviewException implements Exception {
   ReviewException(this.message);
@@ -59,7 +59,8 @@ class ReviewClient {
     required List<ScanSegment> segments,
   }) async {
     Future<List<Map<String, dynamic>>> encode(List<Keyframe> frames) async => [
-      for (final f in frames) {'t_ms': f.tMs, 'jpeg_b64': base64Encode(await File(f.path).readAsBytes())},
+      for (final f in frames)
+        {'t_ms': f.tMs, 'jpeg_b64': base64Encode((await BlobStore.instance.read(f.path)) ?? const <int>[])},
     ];
 
     final body = {
@@ -95,7 +96,7 @@ class ReviewClient {
             body: jsonEncode(body),
           )
           .timeout(const Duration(minutes: 6));
-    } on SocketException catch (e) {
+    } on http.ClientException catch (e) {
       throw ReviewException('Cannot reach the review server at $baseUrl (${e.message}).');
     } catch (e) {
       throw ReviewException('Review request failed: $e');

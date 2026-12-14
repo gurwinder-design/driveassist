@@ -1,13 +1,12 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
-import 'package:video_player/video_player.dart';
 
 import '../models/trip.dart';
+import 'blob_store.dart';
 import 'trip_store.dart';
 
-/// Imports video files from the gallery, Files app or a dashcam SD card.
+/// Imports video files from the gallery, Files app, a dashcam SD card, or (in
+/// a browser) the computer.
 class VideoImporter {
   /// Lets the user pick one or more videos. Returns an empty list on cancel.
   static Future<List<PlatformFile>> pick() => FilePicker.pickFiles(type: FileType.video);
@@ -22,19 +21,16 @@ class VideoImporter {
   }) async {
     final sorted = [...files]..sort((a, b) => a.name.compareTo(b.name));
     final id = const Uuid().v4();
-    final dir = await TripStore.instance.createTripDir(id);
+    final store = BlobStore.instance;
     final parts = <VideoPart>[];
     var offset = 0;
     for (var i = 0; i < sorted.length; i++) {
       final file = sorted[i];
-      final ext = (file.extension ?? 'mp4').toLowerCase();
-      final dest = File('${dir.path}/video_${i.toString().padLeft(3, '0')}.$ext');
-      // Stream through XFile so content:// URIs from Android pickers work.
-      final sink = dest.openWrite();
-      await sink.addStream(file.xFile.openRead());
-      await sink.close();
-      final duration = await probeDurationMs(dest.path);
-      parts.add(VideoPart(path: dest.path, durationMs: duration, offsetMs: offset));
+      final ext = (file.extension ?? file.name.split('.').last).toLowerCase();
+      final key = '${TripStore.prefixFor(id)}video_${i.toString().padLeft(3, '0')}.$ext';
+      await store.putXFile(key, file.xFile);
+      final duration = await probeDurationMs(key);
+      parts.add(VideoPart(path: key, durationMs: duration, offsetMs: offset));
       offset += duration;
       onProgress?.call(i + 1, sorted.length);
     }
@@ -43,8 +39,9 @@ class VideoImporter {
     return trip;
   }
 
-  static Future<int> probeDurationMs(String path) async {
-    final controller = VideoPlayerController.file(File(path));
+  /// Length of a stored video, in milliseconds.
+  static Future<int> probeDurationMs(String key) async {
+    final controller = await BlobStore.instance.videoController(key);
     try {
       await controller.initialize();
       return controller.value.duration.inMilliseconds;

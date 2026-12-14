@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,7 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: 'Review drives with Claude',
               sub:
                   'Sends still frames of flagged moments and sampled video to the review server. '
-                  'Full videos stay on this phone, and frames are not stored.',
+                  'Full videos stay on this device, and frames are not stored.',
               value: _settings.cloudReview,
               onChanged: (v) => _settings.cloudReview = v,
             ),
@@ -75,8 +76,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const DLabel('Server address', top: 20),
             DField(controller: _url, keyboardType: TextInputType.url, onChanged: (v) => _settings.backendUrl = v),
-            const DHelp(
-              "Android emulator: http://10.0.2.2:8000. On a phone, use your computer's address on the same Wi-Fi.",
+            DHelp(
+              kIsWeb ? 'The DriveAssist review server. It must use https when this site does.' : "Android emulator: http://10.0.2.2:8000. On a phone, use your computer's address on the same Wi-Fi.",
             ),
             const DLabel('App token'),
             DField(controller: _token, obscure: true, onChanged: (v) => _settings.appToken = v),

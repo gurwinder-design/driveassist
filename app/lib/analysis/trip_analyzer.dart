@@ -1,9 +1,8 @@
-import 'dart:io';
-
 import '../models/driving_event.dart';
 import '../models/trip.dart';
 import '../services/review_client.dart';
 import '../services/settings.dart';
+import '../services/blob_store.dart';
 import '../services/trip_store.dart';
 import 'frame_sampler.dart';
 import 'local_feedback.dart';
@@ -54,10 +53,7 @@ class TripAnalyzer {
   }
 
   Future<Trip> _run(Trip trip, void Function(AnalysisProgress) onProgress) async {
-    final dir = store.dirFor(trip.id);
-    final framesDir = Directory('${dir.path}/frames');
-    if (await framesDir.exists()) await framesDir.delete(recursive: true);
-    await framesDir.create(recursive: true);
+    await BlobStore.instance.deletePrefix('${TripStore.prefixFor(trip.id)}frames/');
 
     // 1. Sensor events.
     var events = <DrivingEvent>[];
@@ -70,7 +66,7 @@ class TripAnalyzer {
     }
 
     // 2. Keyframes.
-    final sampler = FrameSampler(trip, framesDir);
+    final sampler = FrameSampler(trip);
     for (var i = 0; i < events.length; i++) {
       onProgress(
         AnalysisProgress('Extracting keyframes for ${events.length} moments…', 0.1 + 0.15 * i / events.length),

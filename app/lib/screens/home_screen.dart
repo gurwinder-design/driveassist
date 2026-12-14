@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final ok = await confirmSheet(
       context,
       title: 'Delete this drive?',
-      message: 'The video, sensor data and report are removed from this phone.',
+      message: 'The video, sensor data and report are removed from this device.',
       okText: 'Delete drive',
       icon: LucideIcons.trash2,
       danger: true,
@@ -174,7 +174,7 @@ Future<void> askCloudConsent(BuildContext context) async {
           title: 'Review drives with Claude?',
           message:
               'DriveAssist can send still frames from the moments it flags, plus speed and g-force numbers, to our '
-              'server, where Claude checks each moment and writes your feedback. Your full video stays on this phone, '
+              'server, where Claude checks each moment and writes your feedback. Your full video stays on this device, '
               'and frames are not stored after the review.\n\n'
               'This early version does not blur faces or number plates yet. Without cloud review you still get '
               'on-device feedback on braking, acceleration and cornering.',

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// User settings, kept in shared preferences.
@@ -13,8 +13,17 @@ class AppSettings extends ChangeNotifier {
 
   final SharedPreferences _prefs;
 
-  /// 10.0.2.2 is the host machine as seen from the Android emulator.
-  static const defaultBackendUrl = 'http://10.0.2.2:8000';
+  /// Set when building, e.g. `--dart-define=REVIEW_SERVER=https://api.example.com`.
+  static const _builtInServer = String.fromEnvironment('REVIEW_SERVER');
+
+  /// The built-in server if one was set; otherwise, in a browser, the site
+  /// that served the app, and on Android the host machine as seen from the
+  /// emulator (10.0.2.2).
+  static String get defaultBackendUrl => _builtInServer.isNotEmpty
+      ? _builtInServer
+      : kIsWeb
+      ? Uri.base.origin
+      : 'http://10.0.2.2:8000';
 
   String get backendUrl => _prefs.getString('backend_url') ?? defaultBackendUrl;
   set backendUrl(String v) => _set(() => _prefs.setString('backend_url', v.trim()));

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../models/trip.dart';
+import '../services/blob_store.dart';
 import '../services/sensor_recorder.dart';
 import '../services/trip_store.dart';
 import '../services/video_import.dart';
@@ -65,7 +65,11 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
       final back = cameras.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cameras.first);
       final controller = CameraController(back, ResolutionPreset.veryHigh, enableAudio: false, fps: 30);
       await controller.initialize();
-      await controller.lockCaptureOrientation(DeviceOrientation.landscapeLeft);
+      try {
+        await controller.lockCaptureOrientation(DeviceOrientation.landscapeLeft);
+      } catch (_) {
+        // Browsers cannot lock the capture orientation; the video keeps the camera's.
+      }
       _gpsAvailable = await SensorRecorder.ensureLocationPermission();
       if (!mounted) {
         await controller.dispose();
@@ -90,8 +94,8 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
     final camera = _camera;
     if (camera == null || _recording) return;
     final id = const Uuid().v4();
-    final dir = await TripStore.instance.createTripDir(id);
-    final recorder = SensorRecorder(sensorsFile: File('${dir.path}/sensors.csv'), gpsFile: File('${dir.path}/gps.csv'));
+    final prefix = TripStore.prefixFor(id);
+    final recorder = SensorRecorder(sensorsKey: '${prefix}sensors.csv', gpsKey: '${prefix}gps.csv');
     try {
       await camera.prepareForVideoRecording();
       await camera.startVideoRecording();
@@ -148,9 +152,10 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
       await recorder.stop();
       await WakelockPlus.disable();
 
-      final dir = TripStore.instance.dirFor(id);
-      final dest = '${dir.path}/video_000.mp4';
-      await _move(File(file.path), dest);
+      // Browsers record WebM (or MP4 in Safari); phones record MP4.
+      final ext = (file.mimeType ?? '').contains('webm') ? 'webm' : 'mp4';
+      final dest = '${TripStore.prefixFor(id)}video_000.$ext';
+      await BlobStore.instance.putXFile(dest, file, move: true);
       final duration = await VideoImporter.probeDurationMs(dest);
       final trip = Trip(
         id: id,
@@ -170,16 +175,6 @@ class _RecordScreenState extends State<RecordScreen> with WidgetsBindingObserver
         setState(() => _stopping = false);
         _showError("Couldn't save the recording: $e");
       }
-    }
-  }
-
-  static Future<void> _move(File from, String to) async {
-    try {
-      await from.rename(to);
-    } on FileSystemException {
-      // Different storage volume: copy, then delete.
-      await from.copy(to);
-      await from.delete();
     }
   }
 

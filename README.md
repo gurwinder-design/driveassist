@@ -9,6 +9,18 @@ app/       Flutter app (Android and iOS)
 backend/   FastAPI review server that calls the Claude API
 ```
 
+## Web version
+
+The same Flutter app builds for the web (`flutter build web` in `app/`). In a browser, trips are kept in
+IndexedDB instead of files (`app/lib/services/blob_store_web.dart`), videos are imported from the computer
+or recorded with the browser camera (WebM), and phone browsers add motion sensors and GPS where allowed.
+
+- Serve it from the review server: `WEB_DIR=../app/build/web uvicorn app.main:app` serves the site at `/`
+  next to the API, so no other setup is needed.
+- Or host it elsewhere (the `driveassist-web` repo deploys it to GitHub Pages) and build with
+  `--dart-define=REVIEW_SERVER=https://your-server`. The server must use https and list the site in
+  `ALLOWED_ORIGINS`.
+
 ## Design
 
 Karwahi design language with a violet brand and a sharp identity: square corners on every card, button,

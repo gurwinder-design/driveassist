@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -7,6 +6,7 @@ import 'package:video_player/video_player.dart';
 
 import '../models/driving_event.dart';
 import '../models/trip.dart';
+import '../services/blob_store.dart';
 import '../services/trip_store.dart';
 import '../ui/kit.dart';
 import '../ui/theme.dart';
@@ -46,11 +46,12 @@ class _MomentScreenState extends State<MomentScreen> {
 
   Future<void> _initVideo() async {
     final part = _trip.partAt(_clipStartMs) ?? _trip.partAt(_event.tMs);
-    if (part == null || !File(part.path).existsSync()) {
-      setState(() => _missing = true);
+    final store = BlobStore.instance;
+    if (part == null || !await store.exists(part.path)) {
+      if (mounted) setState(() => _missing = true);
       return;
     }
-    final controller = VideoPlayerController.file(File(part.path));
+    final controller = await store.videoController(part.path);
     await controller.initialize();
     controller.addListener(_loopClip);
     if (!mounted) {
@@ -138,13 +139,7 @@ class _MomentScreenState extends State<MomentScreen> {
                       decoration: BoxDecoration(
                         border: i == e.keyframes.length ~/ 2 ? Border.all(color: DColors.sf, width: 2) : null,
                       ),
-                      child: Image.file(
-                        File(k.path),
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        height: double.infinity,
-                        errorBuilder: (_, _, _) => Container(color: DColors.track),
-                      ),
+                      child: StoredImage(k.path),
                     ),
                   ),
                 ],
@@ -250,6 +245,38 @@ class _Section extends StatelessWidget {
           Text(body!, style: dText(DFs.body, color: DColors.muted, height: 1.5)),
         ],
       ),
+    );
+  }
+}
+
+/// A JPEG from the [BlobStore], read once.
+class StoredImage extends StatefulWidget {
+  const StoredImage(this.storeKey, {super.key});
+  final String storeKey;
+
+  @override
+  State<StoredImage> createState() => _StoredImageState();
+}
+
+class _StoredImageState extends State<StoredImage> {
+  late final _bytes = BlobStore.instance.read(widget.storeKey);
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: _bytes,
+      builder: (context, snap) {
+        final bytes = snap.data;
+        if (bytes == null) return Container(color: DColors.track);
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => Container(color: DColors.track),
+        );
+      },
     );
   }
 }
